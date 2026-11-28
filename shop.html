@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2328">
+<title>Menu</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="loading" class="center-screen"><div class="spinner"></div><p class="muted">Loading...</p></div>
+
+<div id="notFound" class="center-screen hidden">
+  <div style="font-size:3rem">🏪</div>
+  <h2>Dukaan nahi mili</h2>
+  <p class="muted" id="notFoundMsg">Yeh link galat hai ya dukaan abhi band hai.</p>
+</div>
+
+<div id="page" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <img id="sLogo" class="logo-sm hidden" alt="">
+      <div class="t-main">
+        <h1 id="sName">Shop</h1>
+        <div class="t-sub"><span id="sCity"></span> <span class="badge hidden" id="sTable"></span></div>
+      </div>
+      <a class="icon-btn hidden" id="sCall" href="#">📞</a>
+      <a class="icon-btn hidden" id="sWa" href="#" target="_blank" rel="noopener">💬</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-in">
+      <div class="search-row">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input type="search" id="searchInput" placeholder="Search..." autocomplete="off">
+        </div>
+        <button class="veg-toggle hidden" id="vegToggle" type="button" aria-pressed="false"><span class="dot"></span>Veg</button>
+      </div>
+      <div class="chips tabs" id="tabs"></div>
+    </div>
+  </div>
+
+  <main class="menu" id="menuGrid"></main>
+</div>
+
+<div class="cartbar" id="cartBar">
+  <div class="cartbar-in">
+    <div class="cart-info">
+      <small id="cartCount">0 items</small>
+      <strong id="cartTotal">0.00</strong>
+    </div>
+    <button class="btn btn-primary" id="checkoutBtn" type="button">View Order ›</button>
+  </div>
+</div>
+
+<!-- Checkout (orders) -->
+<div class="overlay" id="checkoutModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Your Order</h2>
+      <button class="close-x" type="button" data-close="checkoutModal" aria-label="Close">&times;</button>
+    </div>
+    <div class="summary" id="orderSummary"></div>
+    <form id="checkoutForm" autocomplete="on">
+      <div class="grid2">
+        <div class="field">
+          <label for="cName" id="cNameLabel">Your Name</label>
+          <input id="cName" autocomplete="name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="cPhone" id="cPhoneLabel">Phone</label>
+          <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cNote">Special instructions (optional)</label>
+        <textarea id="cNote" maxlength="300" placeholder="e.g. Less spicy, no onions"></textarea>
+      </div>
+      <div class="error" id="checkoutError"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary btn-block" id="placeOrderBtn" type="submit">Place Order</button>
+        <button class="btn btn-danger btn-block" id="clearCartBtn" type="button">Clear Cart</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Booking -->
+<div class="overlay" id="bookModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Book Appointment</h2>
+      <button class="close-x" type="button" data-close="bookModal" aria-label="Close">&times;</button>
+    </div>
+    <div class="summary" id="bookSummary"></div>
+    <form id="bookForm" autocomplete="on">
+      <div class="grid2">
+        <div class="field">
+          <label for="bDate">Date *</label>
+          <input id="bDate" type="date">
+        </div>
+        <div class="field">
+          <label for="bTime">Time *</label>
+          <input id="bTime" type="time" step="900">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="bName">Your Name *</label>
+          <input id="bName" autocomplete="name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="bPhone">Phone *</label>
+          <input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bNote">Note (optional)</label>
+        <textarea id="bNote" maxlength="300"></textarea>
+      </div>
+      <div class="error" id="bookError"></div>
+      <button class="btn btn-primary btn-block" id="bookBtn" type="submit" style="margin-top:12px">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<!-- Success -->
+<div class="overlay" id="successModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="success-icon">✅</div>
+    <h2 style="text-align:center;margin-top:6px" id="successTitle">Order bhej diya gaya!</h2>
+    <p class="muted" style="text-align:center;margin-top:6px" id="successText"></p>
+    <div class="btn-stack">
+      <a class="btn btn-wa btn-block hidden" id="successWa" href="#" target="_blank" rel="noopener">WhatsApp par bhi batayein</a>
+      <button class="btn btn-light btn-block" type="button" data-close="successModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function fail(msg) {
+    $('loading').classList.add('hidden');
+    $('notFoundMsg').textContent = msg;
+    $('notFound').classList.remove('hidden');
+  }
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    fail('Internet connection check karein, phir page reload karein.');
+    return;
+  }
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  var params = new URLSearchParams(window.location.search);
+  var slug = (params.get('s') || '').trim().toLowerCase();
+  var tableNo = (params.get('table') || '').trim().slice(0, 20);
+
+  var shop = null, info = null, categories = [], items = [];
+  var cart = {};
+  var searchTerm = '', vegOnly = false, activeCat = 'all', bookingItem = null;
+
+  function cur() { return shop.currency; }
+
+  function findItem(id) {
+    for (var i = 0; i < items.length; i++) { if (items[i].id === id) { return items[i]; } }
+    return null;
+  }
+
+  /* ---------- Load ---------- */
+  async function load() {
+    if (!/^[a-z0-9-]{3,40}$/.test(slug)) { fail('Yeh link galat hai. QR code dobara scan karein.'); return; }
+    try {
+      var s = await sb.from('shops').select('id,name,slug,business_type,whatsapp,phone,currency,logo_url,address,city').eq('slug', slug).maybeSingle();
+      if (s.error) { throw s.error; }
+      if (!s.data) { fail('Yeh dukaan nahi mili ya abhi band hai.'); return; }
+      shop = s.data;
+      info = typeInfo(shop.business_type);
+      var c = await sb.from('categories').select('id,name,sort_order').eq('shop_id', shop.id).order('sort_order').order('created_at');
+      var i = await sb.from('items').select('*').eq('shop_id', shop.id).eq('is_available', true).order('sort_order').order('created_at');
+      if (c.error || i.error) { throw (c.error || i.error); }
+      categories = c.data || [];
+      items = i.data || [];
+      renderHeader();
+      renderTabs();
+      renderMenu();
+      $('loading').classList.add('hidden');
+      $('page').classList.remove('hidden');
+    } catch (ex) {
+      fail(friendlyError(ex));
+    }
+  }
+
+  function renderHeader() {
+    document.title = shop.name + ' | ' + info.menuWord;
+    $('sName').textContent = shop.name;
+    $('sCity').textContent = [info.icon + ' ' + info.label, shop.city].filter(Boolean).join(' · ');
+    if (shop.logo_url) { $('sLogo').src = shop.logo_url; $('sLogo').classList.remove('hidden'); }
+    if (info.tables && tableNo) { $('sTable').textContent = info.tableLabel + ': ' + tableNo; $('sTable').classList.remove('hidden'); }
+    var ph = digitsOnly(shop.phone);
+    if (ph) { $('sCall').href = 'tel:+' + ph; $('sCall').classList.remove('hidden'); }
+    var wa = digitsOnly(shop.whatsapp);
+    if (wa) { $('sWa').href = 'https://api.whatsapp.com/send?phone=' + wa; $('sWa').classList.remove('hidden'); }
+    $('vegToggle').classList.toggle('hidden', !info.food);
+    $('searchInput').placeholder = 'Search ' + info.menuWord.toLowerCase() + '...';
+    var needContact = !(info.tables && tableNo);
+    $('cNameLabel').textContent = needContact ? 'Your Name *' : 'Your Name (optional)';
+    $('cPhoneLabel').textContent = needContact ? 'Phone *' : 'Phone (optional)';
+  }
+
+  /* ---------- Tabs & menu ---------- */
+  function renderTabs() {
+    var used = categories.filter(function (c) { return items.some(function (it) { return it.category_id === c.id; }); });
+    var html = '<button type="button" data-cat="all" class="' + (activeCat === 'all' ? 'active' : '') + '">All</button>';
+    used.forEach(function (c) {
+      html += '<button type="button" data-cat="' + c.id + '" class="' + (activeCat === c.id ? 'active' : '') + '">' + esc(c.name) + '</button>';
+    });
+    $('tabs').innerHTML = html;
+    $('tabs').classList.toggle('hidden', used.length < 2);
+  }
+
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]');
+    if (!b) { return; }
+    activeCat = b.getAttribute('data-cat');
+    renderTabs();
+    renderMenu();
+  });
+
+  function filtered() {
+    var q = searchTerm.toLowerCase().trim();
+    return items.filter(function (it) {
+      if (vegOnly && it.is_veg !== true) { return false; }
+      if (activeCat !== 'all' && it.category_id !== activeCat) { return false; }
+      if (q && String(it.name).toLowerCase().indexOf(q) === -1) { return false; }
+      return true;
+    });
+  }
+
+  function ctrlHtml(id) {
+    if (info.mode === 'booking') {
+      return '<button type="button" class="add-btn" data-act="book" data-id="' + id + '">Book</button>';
+    }
+    var qty = cart[id] || 0;
+    if (!qty) { return '<button type="button" class="add-btn" data-act="add" data-id="' + id + '">+ ADD</button>'; }
+    return '<div class="qty"><button type="button" data-act="dec" data-id="' + id + '" aria-label="Decrease">&minus;</button><span>' + qty + '</span><button type="button" data-act="inc" data-id="' + id + '" aria-label="Increase">+</button></div>';
+  }
+
+  function renderMenu() {
+    var list = filtered();
+    if (!list.length) {
+      $('menuGrid').innerHTML = '<div class="empty"><b>' + info.icon + '</b>' + (items.length ? 'Kuch nahi mila.' : 'Abhi koi ' + esc(info.itemWord.toLowerCase()) + ' available nahi hai.') + '</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function (it) {
+      var mark = '';
+      if (info.food && it.is_veg !== null) {
+        mark = '<span class="vmark ' + (it.is_veg ? 'veg' : 'nonveg') + '" title="' + (it.is_veg ? 'Veg' : 'Non-Veg') + '"><i></i></span>';
+      }
+      var dur = info.mode === 'booking' && it.duration_minutes ? '<small>⏱ ' + it.duration_minutes + ' min</small>' : '';
+      html += '<article class="card">' +
+        '<div class="thumb"><img data-fb src="' + esc(it.image_url || FALLBACK_IMG) + '" alt="' + esc(it.name) + '" loading="lazy"></div>' +
+        '<div class="info">' +
+          '<div class="title-row">' + mark + '<h3>' + esc(it.name) + '</h3></div>' +
+          (it.description ? '<p class="desc">' + esc(it.description) + '</p>' : '') +
+          '<div class="bottom"><span class="price">' + esc(money(it.price, cur())) + dur + '</span>' +
+          '<div data-ctrl="' + it.id + '">' + ctrlHtml(it.id) + '</div></div>' +
+        '</div></article>';
+    });
+    $('menuGrid').innerHTML = html;
+    attachImgFallback($('menuGrid'));
+  }
+
+  $('menuGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) { return; }
+    var id = b.getAttribute('data-id');
+    var act = b.getAttribute('data-act');
+    var it = findItem(id);
+    if (!it) { return; }
+    if (act === 'book') { openBooking(it); return; }
+    if (act === 'add' || act === 'inc') { cart[id] = Math.min(99, (cart[id] || 0) + 1); }
+    if (act === 'dec') { cart[id] = (cart[id] || 0) - 1; if (cart[id] <= 0) { delete cart[id]; } }
+    var box = document.querySelector('[data-ctrl="' + id + '"]');
+    if (box) { box.innerHTML = ctrlHtml(id); }
+    updateCart();
+  });
+
+  $('searchInput').addEventListener('input', function () { searchTerm = this.value; renderMenu(); });
+
+  $('vegToggle').addEventListener('click', function () {
+    vegOnly = !vegOnly;
+    this.classList.toggle('active', vegOnly);
+    this.setAttribute('aria-pressed', vegOnly ? 'true' : 'false');
+    renderMenu();
+  });
+
+  /* ---------- Cart & order ---------- */
+  function cartData() {
+    var lines = [], count = 0, total = 0;
+    Object.keys(cart).forEach(function (id) {
+      var it = findItem(id);
+      if (!it) { delete cart[id]; return; }
+      var qty = cart[id];
+      var price = Number(it.price) || 0;
+      lines.push({ id: it.id, name: it.name, qty: qty, price: price });
+      count += qty;
+      total += price * qty;
+    });
+    return { lines: lines, count: count, total: Math.round(total * 100) / 100 };
+  }
+
+  function updateCart() {
+    var c = cartData();
+    $('cartCount').textContent = c.count + (c.count === 1 ? ' item' : ' items');
+    $('cartTotal').textContent = money(c.total, cur());
+    $('cartBar').classList.toggle('show', c.count > 0);
+  }
+
+  $('checkoutBtn').addEventListener('click', function () {
+    var c = cartData();
+    if (!c.count) { return; }
+    var html = '';
+    if (info.tables && tableNo) { html += '<div class="sum-row"><strong>' + esc(info.tableLabel) + '</strong><strong>' + esc(tableNo) + '</strong></div>'; }
+    c.lines.forEach(function (l) {
+      html += '<div class="sum-row"><span>' + esc(l.name) + ' <em>× ' + l.qty + '</em></span><span>' + esc(money(l.price * l.qty, cur())) + '</span></div>';
+    });
+    html += '<div class="sum-total"><span>Total</span><span>' + esc(money(c.total, cur())) + '</span></div>';
+    $('orderSummary').innerHTML = html;
+    $('checkoutError').textContent = '';
+    openModal('checkoutModal');
+  });
+
+  $('clearCartBtn').addEventListener('click', function () {
+    if (!confirm('Cart khali karein?')) { return; }
+    cart = {};
+    closeModal('checkoutModal');
+    renderMenu();
+    updateCart();
+  });
+
+  function waLink(text) {
+    var wa = digitsOnly(shop.whatsapp);
+    if (!wa) { return ''; }
+    return 'https://api.whatsapp.com/send?phone=' + wa + '&text=' + encodeURIComponent(text);
+  }
+
+  function showSuccess(title, text, waText) {
+    $('successTitle').textContent = title;
+    $('successText').textContent = text;
+    var link = waLink(waText);
+    $('successWa').classList.toggle('hidden', !link);
+    if (link) { $('successWa').href = link; }
+    openModal('successModal');
+  }
+
+  $('checkoutForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('checkoutError');
+    var btn = $('placeOrderBtn');
+    err.textContent = '';
+    var c = cartData();
+    if (!c.count) { closeModal('checkoutModal'); return; }
+    var name = $('cName').value.trim();
+    var phone = $('cPhone').value.trim();
+    var needContact = !(info.tables && tableNo);
+    if (needContact && (!name || digitsOnly(phone).length < 7)) { err.textContent = 'Naam aur sahi phone number likhein.'; return; }
+    var id = newUuid();
+    var note = $('cNote').value.trim();
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    var r = await sb.from('orders').insert({
+      id: id,
+      shop_id: shop.id,
+      table_no: info.tables && tableNo ? tableNo : null,
+      customer_name: name || null,
+      customer_phone: phone || null,
+      items: c.lines,
+      total: c.total,
+      note: note || null
+    });
+    btn.disabled = false;
+    btn.textContent = 'Place Order';
+    if (r.error) { err.textContent = friendlyError(r.error); return; }
+
+    var lines = ['*Order #' + shortId(id) + ' - ' + shop.name + '*'];
+    if (info.tables && tableNo) { lines.push(info.tableLabel + ': ' + tableNo); }
+    lines.push('');
+    c.lines.forEach(function (l, i) { lines.push((i + 1) + '. ' + l.name + ' x ' + l.qty + ' = ' + money(l.price * l.qty, cur())); });
+    lines.push('');
+    lines.push('*Total: ' + money(c.total, cur()) + '*');
+    if (name) { lines.push('Name: ' + name); }
+    if (phone) { lines.push('Phone: ' + phone); }
+    if (note) { lines.push('Note: ' + note); }
+
+    cart = {};
+    $('cNote').value = '';
+    closeModal('checkoutModal');
+    renderMenu();
+    updateCart();
+    showSuccess('Order bhej diya gaya! 🎉', 'Order number #' + shortId(id) + '. Dukaan ko aapka order mil gaya hai.', lines.join('\n'));
+  });
+
+  /* ---------- Booking ---------- */
+  function openBooking(it) {
+    bookingItem = it;
+    $('bookSummary').innerHTML = '<div class="sum-row"><strong>' + esc(it.name) + '</strong><strong>' + esc(money(it.price, cur())) + '</strong></div>' +
+      (it.duration_minutes ? '<div class="sum-row"><em>Duration</em><span>' + it.duration_minutes + ' min</span></div>' : '');
+    $('bDate').min = todayStr();
+    if (!$('bDate').value || $('bDate').value < todayStr()) { $('bDate').value = todayStr(); }
+    $('bookError').textContent = '';
+    openModal('bookModal');
+  }
+
+  $('bookForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('bookError');
+    var btn = $('bookBtn');
+    err.textContent = '';
+    var date = $('bDate').value;
+    var time = $('bTime').value;
+    var name = $('bName').value.trim();
+    var phone = $('bPhone').value.trim();
+    var note = $('bNote').value.trim();
+    if (!date || !time) { err.textContent = 'Date aur time chunein.'; return; }
+    if (date < todayStr()) { err.textContent = 'Purani date nahi chun sakte.'; return; }
+    if (new Date(date + 'T' + time) < new Date()) { err.textContent = 'Yeh time nikal chuka hai. Aage ka time chunein.'; return; }
+    if (!name || digitsOnly(phone).length < 7) { err.textContent = 'Naam aur sahi phone number likhein.'; return; }
+    var id = newUuid();
+    btn.disabled = true;
+    btn.textContent = 'Booking...';
+    var r = await sb.from('bookings').insert({
+      id: id,
+      shop_id: shop.id,
+      item_id: bookingItem.id,
+      customer_name: name,
+      customer_phone: phone,
+      booking_date: date,
+      booking_time: time,
+      note: note || null
+    });
+    btn.disabled = false;
+    btn.textContent = 'Confirm Booking';
+    if (r.error) { err.textContent = friendlyError(r.error); return; }
+    var text = ['*Booking #' + shortId(id) + ' - ' + shop.name + '*', 'Service: ' + bookingItem.name, 'Date: ' + date + ' ' + time, 'Name: ' + name, 'Phone: ' + phone];
+    if (note) { text.push('Note: ' + note); }
+    $('bNote').value = '';
+    closeModal('bookModal');
+    showSuccess('Booking request bhej di! 📅', 'Booking #' + shortId(id) + ' (' + date + ', ' + time + '). Dukaan confirm karegi.', text.join('\n'));
+  });
+
+  wireModals();
+  load();
+})();
+</script>
+</body>
+</html>

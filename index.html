@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2328">
+<title>ShopApp - Owner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="loading" class="center-screen"><div class="spinner"></div><p class="muted">Loading...</p></div>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<section id="authView" class="auth hidden">
+  <div class="auth-card">
+    <div class="auth-logo">🏪</div>
+    <h1>ShopApp</h1>
+    <p class="muted small">Apni dukaan ke orders, bookings aur menu ek jagah manage karein</p>
+    <div class="seg">
+      <button type="button" id="tabLogin" class="active">Login</button>
+      <button type="button" id="tabSignup">Sign Up</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <div class="field hidden" id="nameField">
+        <label for="aName">Full Name</label>
+        <input id="aName" autocomplete="name" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="aEmail">Email</label>
+        <input id="aEmail" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="aPass">Password</label>
+        <input id="aPass" type="password" minlength="6" autocomplete="current-password" required>
+      </div>
+      <div class="error" id="authError"></div>
+      <button class="btn btn-primary btn-block" id="authBtn" type="submit">Login</button>
+    </form>
+    <button class="link-btn" id="forgotBtn" type="button">Forgot password?</button>
+  </div>
+</section>
+
+<!-- ============ FIRST TIME: CREATE SHOP ============ -->
+<section id="setupView" class="hidden">
+  <header class="topbar"><div class="topbar-in"><div class="t-main"><h1>Apni dukaan banayein</h1><div class="t-sub">Sirf ek baar</div></div></div></header>
+  <main class="wrap">
+    <form id="setupForm" class="card-box" autocomplete="off">
+      <div class="field">
+        <label>Business Type *</label>
+        <div class="type-grid" id="typeGrid"></div>
+      </div>
+      <div class="field">
+        <label for="sName">Business Name *</label>
+        <input id="sName" maxlength="80" placeholder="e.g. Spice Garden Restaurant">
+      </div>
+      <div class="field">
+        <label for="sWhatsapp">WhatsApp Number</label>
+        <input id="sWhatsapp" type="tel" inputmode="numeric" placeholder="966501234567">
+        <div class="hint">Country code ke saath, sirf digits, + nahi.</div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sCurrency">Currency</label>
+          <input id="sCurrency" maxlength="6" value="SAR">
+        </div>
+        <div class="field">
+          <label for="sCity">City</label>
+          <input id="sCity" maxlength="40" placeholder="Riyadh">
+        </div>
+      </div>
+      <div class="error" id="setupError"></div>
+      <button class="btn btn-primary btn-block" id="setupBtn" type="submit">Create My Shop</button>
+      <button class="link-btn" id="setupLogout" type="button">Logout</button>
+    </form>
+  </main>
+</section>
+
+<!-- ============ MAIN DASHBOARD ============ -->
+<section id="appView" class="hidden has-bnav">
+  <header class="topbar">
+    <div class="topbar-in">
+      <img id="hLogo" class="logo-sm hidden" alt="">
+      <div class="t-main">
+        <h1 id="hName">Shop</h1>
+        <div class="t-sub" id="hType"></div>
+      </div>
+      <a class="icon-btn" id="hView" href="#" target="_blank" rel="noopener">👁 View</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Orders / Bookings -->
+    <div id="pOrders" class="panel">
+      <div class="row-between">
+        <h2 id="ordersTitle">Orders</h2>
+        <button class="btn btn-light btn-sm" id="refreshBtn" type="button">↻ Refresh</button>
+      </div>
+      <div class="chips" id="recFilter">
+        <button type="button" data-f="active" class="active">Active</button>
+        <button type="button" data-f="done">Completed</button>
+        <button type="button" data-f="all">All</button>
+      </div>
+      <div id="recList"></div>
+    </div>
+
+    <!-- Menu / Services / Products -->
+    <div id="pMenu" class="panel hidden">
+      <div class="row-between">
+        <h2 id="menuTitle">Menu</h2>
+        <button class="btn btn-primary btn-sm" id="addItemBtn" type="button">+ Add</button>
+      </div>
+      <div class="card-box">
+        <h3>Categories</h3>
+        <div class="chips wrap-chips" id="catChips"></div>
+        <form id="catForm" class="inline-form" autocomplete="off">
+          <input id="catName" placeholder="New category name" maxlength="40">
+          <button class="btn btn-primary btn-sm" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="card-box" id="itemList"></div>
+    </div>
+
+    <!-- Analytics -->
+    <div id="pStats" class="panel hidden">
+      <h2>Analytics</h2>
+      <p class="muted small">Pichhle 30 din (cancelled shamil nahi)</p>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="card-box"><h3>Last 7 days - Sales</h3><div class="bars" id="statBars"></div></div>
+      <div class="card-box"><h3 id="topTitle">Top items</h3><div id="statTop"></div></div>
+    </div>
+
+    <!-- Settings -->
+    <div id="pSettings" class="panel hidden">
+      <h2>Settings</h2>
+
+      <div class="card-box">
+        <h3>🔗 Customer Link &amp; QR Codes</h3>
+        <div class="field">
+          <label for="custLink">Aapka customer link</label>
+          <input id="custLink" readonly>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-light btn-sm" id="copyLinkBtn" type="button">Copy Link</button>
+          <a class="btn btn-light btn-sm" id="openLinkBtn" href="#" target="_blank" rel="noopener">Open</a>
+        </div>
+        <div id="qrTableFields" class="grid2">
+          <div class="field">
+            <label for="qrFrom" id="qrFromLabel">Table (from)</label>
+            <input id="qrFrom" type="number" min="1" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="qrTo">To</label>
+            <input id="qrTo" type="number" min="1" value="10" inputmode="numeric">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="qrGenBtn" type="button">Generate QR</button>
+          <button class="btn btn-light hidden" id="qrPrintBtn" type="button">🖨 Print</button>
+        </div>
+        <div class="qr-grid" id="qrGrid"></div>
+      </div>
+
+      <form id="shopForm" class="card-box" autocomplete="off">
+        <h3>🏪 Business Details</h3>
+        <div class="field">
+          <label for="fName">Business Name *</label>
+          <input id="fName" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="fType">Business Type</label>
+          <select id="fType"></select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="fWhatsapp">WhatsApp</label>
+            <input id="fWhatsapp" type="tel" inputmode="numeric" placeholder="966501234567">
+          </div>
+          <div class="field">
+            <label for="fPhone">Call Number</label>
+            <input id="fPhone" type="tel" inputmode="tel">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="fCurrency">Currency</label>
+            <input id="fCurrency" maxlength="6">
+          </div>
+          <div class="field">
+            <label for="fCity">City</label>
+            <input id="fCity" maxlength="40">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAddress">Address</label>
+          <input id="fAddress" maxlength="160">
+        </div>
+        <div class="field">
+          <label for="fLogo">Logo</label>
+          <input id="fLogo" type="file" accept="image/*">
+          <img id="fLogoPreview" class="preview hidden" alt="">
+        </div>
+        <div class="error" id="shopError"></div>
+        <button class="btn btn-primary btn-block" id="shopSaveBtn" type="submit">Save Details</button>
+      </form>
+
+      <div class="card-box">
+        <h3>👤 Account</h3>
+        <p class="muted small" id="accEmail"></p>
+        <div class="btn-row">
+          <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bnav">
+    <button type="button" data-tab="orders" class="active"><span class="i">🧾</span><span id="navOrdersLabel">Orders</span><span class="nbadge hidden" id="navBadge">0</span></button>
+    <button type="button" data-tab="menu"><span class="i">📋</span><span id="navMenuLabel">Menu</span></button>
+    <button type="button" data-tab="stats"><span class="i">📊</span><span>Analytics</span></button>
+    <button type="button" data-tab="settings"><span class="i">⚙️</span><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ============ ADD / EDIT ITEM ============ -->
+<div class="overlay" id="itemModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="itemModalTitle">Add Item</h2>
+      <button class="close-x" type="button" data-close="itemModal" aria-label="Close">&times;</button>
+    </div>
+    <form id="itemForm" autocomplete="off">
+      <div class="field">
+        <label for="iName">Name *</label>
+        <input id="iName" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="iDesc">Short Description</label>
+        <textarea id="iDesc" maxlength="200"></textarea>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="iPrice">Price *</label>
+          <input id="iPrice" type="number" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="iCat">Category</label>
+          <select id="iCat"></select>
+        </div>
+      </div>
+      <div class="field" id="iVegField">
+        <label for="iVeg">Type</label>
+        <select id="iVeg">
+          <option value="veg">🟢 Veg</option>
+          <option value="nonveg">🔴 Non-Veg</option>
+        </select>
+      </div>
+      <div class="field" id="iDurField">
+        <label for="iDur">Duration (minutes)</label>
+        <input id="iDur" type="number" min="5" step="5" inputmode="numeric" placeholder="30">
+      </div>
+      <div class="field">
+        <label for="iImg">Photo</label>
+        <input id="iImg" type="file" accept="image/*">
+        <img id="iPreview" class="preview hidden" alt="">
+      </div>
+      <label class="check"><input type="checkbox" id="iAvail" checked> Available (customers ko dikhega)</label>
+      <div class="error" id="itemError"></div>
+      <button class="btn btn-primary btn-block" id="itemSaveBtn" type="submit">Save</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    $('loading').innerHTML = '<p>Internet connection check karein, phir page reload karein.</p><button class="btn btn-primary" onclick="location.reload()">Reload</button>';
+    return;
+  }
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var S = {
+    user: null,
+    shop: null,
+    info: null,
+    categories: [],
+    items: [],
+    records: [],
+    filter: 'active',
+    tab: 'orders',
+    channel: null,
+    editingId: null,
+    itemBlob: null,
+    logoBlob: null,
+    signup: false,
+    setupType: 'restaurant',
+    loadingShop: false
+  };
+
+  var ACTIVE_ORDER = ['new', 'accepted', 'preparing', 'ready'];
+  var ACTIVE_BOOKING = ['pending', 'confirmed'];
+
+  /* ---------------- Generic helpers ---------------- */
+  function show(view) {
+    ['loading', 'authView', 'setupView', 'appView'].forEach(function (v) {
+      $(v).classList.toggle('hidden', v !== view);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function busy(btn, on, text) {
+    if (!btn) { return; }
+    if (on) {
+      btn.setAttribute('data-label', btn.textContent);
+      btn.textContent = text || 'Please wait...';
+      btn.disabled = true;
+    } else {
+      btn.textContent = btn.getAttribute('data-label') || btn.textContent;
+      btn.disabled = false;
+    }
+  }
+
+  function appBase() {
+    return window.location.origin + window.location.pathname.replace(/[^\/]*$/, '');
+  }
+
+  function recordTable() { return S.info && S.info.mode === 'booking' ? 'bookings' : 'orders'; }
+
+  function cur() { return S.shop ? S.shop.currency : ''; }
+
+  function timeAgo(iso) {
+    var diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    if (diff < 60) { return 'abhi'; }
+    if (diff < 3600) { return Math.floor(diff / 60) + ' min pehle'; }
+    if (diff < 86400) { return Math.floor(diff / 3600) + ' ghante pehle'; }
+    return new Date(iso).toLocaleDateString();
+  }
+
+  function compressImage(file, maxW) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('Please select an image file.')); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Photo read nahi ho payi.')); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('Yeh photo support nahi hai. Doosri photo try karein.')); };
+        img.onload = function () {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var scale = w > maxW ? maxW / w : 1;
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function (blob) {
+            if (blob) { resolve(blob); } else { reject(new Error('Photo compress nahi ho payi.')); }
+          }, 'image/jpeg', 0.8);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadImage(blob) {
+    var path = S.user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+    var up = await sb.storage.from('shop-images').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) { throw up.error; }
+    return sb.storage.from('shop-images').getPublicUrl(path).data.publicUrl;
+  }
+
+  var audioCtx = null;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25].forEach(function (offset) {
+        var o = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.25, audioCtx.currentTime + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.2);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + offset);
+        o.stop(audioCtx.currentTime + offset + 0.2);
+      });
+    } catch (e) {}
+    if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  }
+
+  /* ---------------- Auth ---------------- */
+  function setAuthMode(signup) {
+    S.signup = signup;
+    $('tabLogin').classList.toggle('active', !signup);
+    $('tabSignup').classList.toggle('active', signup);
+    $('nameField').classList.toggle('hidden', !signup);
+    $('authBtn').textContent = signup ? 'Create Account' : 'Login';
+    $('aPass').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    $('authError').textContent = '';
+  }
+
+  $('tabLogin').addEventListener('click', function () { setAuthMode(false); });
+  $('tabSignup').addEventListener('click', function () { setAuthMode(true); });
+
+  $('authForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = $('authBtn');
+    var email = $('aEmail').value.trim();
+    var pass = $('aPass').value;
+    var name = $('aName').value.trim();
+    $('authError').textContent = '';
+    if (S.signup && !name) { $('authError').textContent = 'Apna naam likhein.'; return; }
+    if (pass.length < 6) { $('authError').textContent = 'Password kam se kam 6 characters ka ho.'; return; }
+    busy(btn, true);
+    try {
+      if (S.signup) {
+        var r = await sb.auth.signUp({ email: email, password: pass, options: { data: { full_name: name }, emailRedirectTo: appBase() + 'index.html' } });
+        if (r.error) { throw r.error; }
+        if (!r.data.session) {
+          alert('Account ban gaya! Aapke email par confirmation link bheja gaya hai. Link kholkar confirm karein, phir yahan Login karein. (Spam folder bhi check karein)');
+          setAuthMode(false);
+        }
+      } else {
+        var l = await sb.auth.signInWithPassword({ email: email, password: pass });
+        if (l.error) { throw l.error; }
+      }
+    } catch (err) {
+      $('authError').textContent = friendlyError(err);
+    }
+    busy(btn, false);
+  });
+
+  $('forgotBtn').addEventListener('click', async function () {
+    var email = $('aEmail').value.trim() || window.prompt('Apna email likhein:') || '';
+    email = email.trim();
+    if (!email) { return; }
+    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: appBase() + 'index.html' });
+    if (r.error) { alert(friendlyError(r.error)); return; }
+    alert('Password reset link aapke email par bhej diya gaya hai.');
+  });
+
+  async function recoverPassword() {
+    var p = window.prompt('Naya password likhein (kam se kam 6 characters):');
+    if (!p) { return; }
+    if (p.length < 6) { alert('Password bahut chhota hai.'); return; }
+    var r = await sb.auth.updateUser({ password: p });
+    alert(r.error ? friendlyError(r.error) : 'Password badal gaya!');
+  }
+
+  async function logout() {
+    if (S.channel) { sb.removeChannel(S.channel); S.channel = null; }
+    await sb.auth.signOut();
+  }
+  $('logoutBtn').addEventListener('click', function () { if (confirm('Logout karna hai?')) { logout(); } });
+  $('setupLogout').addEventListener('click', logout);
+
+  function handleSession(session) {
+    if (!session) {
+      if (S.channel) { sb.removeChannel(S.channel); S.channel = null; }
+      S.user = null;
+      S.shop = null;
+      setAuthMode(false);
+      show('authView');
+      return;
+    }
+    if (S.user && S.user.id === session.user.id) { return; }
+    S.user = session.user;
+    loadShop();
+  }
+
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (event === 'INITIAL_SESSION') { return; }
+    setTimeout(function () {
+      if (event === 'PASSWORD_RECOVERY') { recoverPassword(); return; }
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { handleSession(session); }
+    }, 0);
+  });
+
+  /* ---------------- Shop setup ---------------- */
+  function renderTypeGrid() {
+    var html = '';
+    Object.keys(BUSINESS_TYPES).forEach(function (k) {
+      var t = BUSINESS_TYPES[k];
+      html += '<button type="button" class="type-opt' + (k === S.setupType ? ' active' : '') + '" data-type="' + k + '"><span>' + t.icon + '</span>' + esc(t.label) + '</button>';
+    });
+    $('typeGrid').innerHTML = html;
+    var opts = '';
+    Object.keys(BUSINESS_TYPES).forEach(function (k) {
+      opts += '<option value="' + k + '">' + BUSINESS_TYPES[k].icon + ' ' + esc(BUSINESS_TYPES[k].label) + '</option>';
+    });
+    $('fType').innerHTML = opts;
+  }
+
+  $('typeGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-type]');
+    if (!b) { return; }
+    S.setupType = b.getAttribute('data-type');
+    renderTypeGrid();
+  });
+
+  function slugify(s) {
+    return String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28).replace(/-+$/g, '');
+  }
+
+  function makeSlug(name) {
+    var base = slugify(name);
+    if (base.length < 3) { base = 'shop'; }
+    return base + '-' + Math.random().toString(36).slice(2, 6).replace(/[^a-z0-9]/g, 'x');
+  }
+
+  $('setupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('setupError');
+    var btn = $('setupBtn');
+    err.textContent = '';
+    var name = $('sName').value.trim();
+    if (name.length < 2) { err.textContent = 'Business ka naam likhein.'; return; }
+    var wa = digitsOnly($('sWhatsapp').value);
+    if (wa && wa.length < 8) { err.textContent = 'WhatsApp number country code ke saath likhein.'; return; }
+    busy(btn, true, 'Creating...');
+    try {
+      var shop = null;
+      for (var attempt = 0; attempt < 3 && !shop; attempt++) {
+        var r = await sb.from('shops').insert({
+          owner_id: S.user.id,
+          name: name,
+          slug: makeSlug(name),
+          business_type: S.setupType,
+          whatsapp: wa || null,
+          currency: $('sCurrency').value.trim() || 'SAR',
+          city: $('sCity').value.trim() || null
+        }).select().single();
+        if (r.error) {
+          if (r.error.code === '23505') { continue; }
+          throw r.error;
+        }
+        shop = r.data;
+      }
+      if (!shop) { throw new Error('Shop link nahi ban paya. Dobara try karein.'); }
+      var cats = typeInfo(shop.business_type).defaultCategories.map(function (c, i) {
+        return { shop_id: shop.id, name: c, sort_order: i };
+      });
+      if (cats.length) { await sb.from('categories').insert(cats); }
+      await openShop(shop);
+      toast('Dukaan ban gayi! 🎉');
+    } catch (ex) {
+      err.textContent = friendlyError(ex);
+    }
+    busy(btn, false);
+  });
+
+  /* ---------------- Load shop ---------------- */
+  async function loadShop() {
+    S.loadingShop = true;
+    show('loading');
+    try {
+      var r = await sb.from('shops').select('*').eq('owner_id', S.user.id).order('created_at', { ascending: true }).limit(1);
+      if (r.error) { throw r.error; }
+      if (!r.data.length) {
+        renderTypeGrid();
+        show('setupView');
+      } else {
+        await openShop(r.data[0]);
+      }
+    } catch (ex) {
+      $('loading').innerHTML = '<p>' + esc(friendlyError(ex)) + '</p><button class="btn btn-primary" onclick="location.reload()">Reload</button>';
+      show('loading');
+    }
+    S.loadingShop = false;
+  }
+
+  async function openShop(shop) {
+    S.shop = shop;
+    S.info = typeInfo(shop.business_type);
+    renderTypeGrid();
+    renderHeader();
+    await Promise.all([loadMenu(), loadRecords()]);
+    subscribe();
+    show('appView');
+    switchTab(S.tab || 'orders');
+  }
+
+  function renderHeader() {
+    var i = S.info;
+    $('hName').textContent = S.shop.name;
+    $('hType').textContent = i.icon + ' ' + i.label + (S.shop.is_active ? '' : ' · ⛔ Inactive');
+    if (S.shop.logo_url) { $('hLogo').src = S.shop.logo_url; $('hLogo').classList.remove('hidden'); } else { $('hLogo').classList.add('hidden'); }
+    var link = appBase() + 'shop.html?s=' + encodeURIComponent(S.shop.slug);
+    $('hView').href = link;
+    $('openLinkBtn').href = link;
+    $('custLink').value = link;
+    var isBooking = i.mode === 'booking';
+    $('ordersTitle').textContent = isBooking ? 'Bookings' : 'Orders';
+    $('navOrdersLabel').textContent = isBooking ? 'Bookings' : 'Orders';
+    $('menuTitle').textContent = i.menuWord;
+    $('navMenuLabel').textContent = i.menuWord;
+    $('addItemBtn').textContent = '+ Add ' + i.itemWord;
+    $('topTitle').textContent = 'Top ' + i.menuWord.toLowerCase();
+    $('qrTableFields').classList.toggle('hidden', !i.tables);
+    $('qrFromLabel').textContent = (i.tableLabel || 'Table') + ' (from)';
+    $('accEmail').textContent = 'Logged in: ' + (S.user.email || '');
+    fillShopForm();
+  }
+
+  /* ---------------- Tabs ---------------- */
+  function switchTab(tab) {
+    S.tab = tab;
+    var map = { orders: 'pOrders', menu: 'pMenu', stats: 'pStats', settings: 'pSettings' };
+    Object.keys(map).forEach(function (k) { $(map[k]).classList.toggle('hidden', k !== tab); });
+    Array.prototype.forEach.call(document.querySelectorAll('.bnav button'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    if (tab === 'orders') { renderRecords(); }
+    if (tab === 'menu') { renderMenu(); }
+    if (tab === 'stats') { renderStats(); }
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelector('.bnav').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (b) { switchTab(b.getAttribute('data-tab')); }
+  });
+
+  /* ---------------- Orders & Bookings ---------------- */
+  async function loadRecords() {
+    var since = new Date(Date.now() - 30 * 86400000).toISOString();
+    var r = await sb.from(recordTable()).select('*').eq('shop_id', S.shop.id)
+      .gte('created_at', since).order('created_at', { ascending: false }).limit(500);
+    if (r.error) { toast(friendlyError(r.error)); return; }
+    S.records = r.data || [];
+    updateBadge();
+  }
+
+  function isActive(rec) {
+    return (S.info.mode === 'booking' ? ACTIVE_BOOKING : ACTIVE_ORDER).indexOf(rec.status) !== -1;
+  }
+
+  function updateBadge() {
+    var n = S.records.filter(function (r) { return r.status === 'new' || r.status === 'pending'; }).length;
+    $('navBadge').textContent = n;
+    $('navBadge').classList.toggle('hidden', n === 0);
+  }
+
+  function nextActions(rec) {
+    if (S.info.mode === 'booking') {
+      if (rec.status === 'pending') { return [['confirmed', 'Confirm', 'btn-ok'], ['cancelled', 'Cancel', 'btn-danger']]; }
+      if (rec.status === 'confirmed') { return [['completed', 'Complete', 'btn-ok'], ['no_show', 'No-show', 'btn-light'], ['cancelled', 'Cancel', 'btn-danger']]; }
+      return [];
+    }
+    if (rec.status === 'new') { return [['accepted', 'Accept', 'btn-ok'], ['cancelled', 'Reject', 'btn-danger']]; }
+    if (rec.status === 'accepted') { return [['preparing', 'Start Preparing', 'btn-primary'], ['cancelled', 'Cancel', 'btn-danger']]; }
+    if (rec.status === 'preparing') { return [['ready', 'Mark Ready', 'btn-primary']]; }
+    if (rec.status === 'ready') { return [['completed', 'Complete', 'btn-ok']]; }
+    return [];
+  }
+
+  function itemName(id) {
+    for (var i = 0; i < S.items.length; i++) { if (S.items[i].id === id) { return S.items[i].name; } }
+    return 'Service';
+  }
+
+  function itemPrice(id) {
+    for (var i = 0; i < S.items.length; i++) { if (S.items[i].id === id) { return Number(S.items[i].price) || 0; } }
+    return 0;
+  }
+
+  function contactHtml(name, phone) {
+    var p = digitsOnly(phone);
+    var out = name ? esc(name) : '';
+    if (p) {
+      out += (out ? ' · ' : '') + '<a href="tel:+' + p + '">📞 ' + esc(phone) + '</a> · <a href="https://api.whatsapp.com/send?phone=' + p + '" target="_blank" rel="noopener">WhatsApp</a>';
+    }
+    return out;
+  }
+
+  function renderRecords() {
+    var list = S.records.slice();
+    var booking = S.info.mode === 'booking';
+    if (S.filter === 'active') { list = list.filter(isActive); }
+    if (S.filter === 'done') { list = list.filter(function (r) { return !isActive(r); }); }
+    if (booking && S.filter === 'active') {
+      list.sort(function (a, b) { return (a.booking_date + a.booking_time).localeCompare(b.booking_date + b.booking_time); });
+    }
+    if (!list.length) {
+      $('recList').innerHTML = '<div class="empty"><b>' + (booking ? '📅' : '🧾') + '</b>' +
+        (S.filter === 'active' ? (booking ? 'Abhi koi active booking nahi.' : 'Abhi koi active order nahi.') + '<br><span class="small">Naya aate hi yahan dikhega aur awaaz aayegi.</span>' : 'Kuch nahi mila.') + '</div>';
+      return;
+    }
+    var labels = booking ? BOOKING_STATUS_LABEL : ORDER_STATUS_LABEL;
+    var html = '';
+    list.forEach(function (r) {
+      var fresh = r.status === 'new' || r.status === 'pending';
+      html += '<div class="rec' + (fresh ? ' is-new' : '') + '">';
+      if (booking) {
+        html += '<div class="rec-top"><strong>📅 ' + esc(r.booking_date) + ' · ' + esc(String(r.booking_time).slice(0, 5)) + '</strong><span class="chip st-' + r.status + '">' + esc(labels[r.status] || r.status) + '</span></div>' +
+          '<div class="rec-meta">#' + shortId(r.id) + ' · ' + timeAgo(r.created_at) + '</div>' +
+          '<ul class="rec-items"><li><span>' + esc(itemName(r.item_id)) + '</span><span>' + esc(money(itemPrice(r.item_id), cur())) + '</span></li></ul>' +
+          '<div class="rec-meta">' + contactHtml(r.customer_name, r.customer_phone) + '</div>';
+      } else {
+        var where = r.table_no ? ((S.info.tableLabel || 'Table') + ' ' + esc(r.table_no)) : 'Takeaway / Pickup';
+        html += '<div class="rec-top"><strong>#' + shortId(r.id) + ' · ' + where + '</strong><span class="chip st-' + r.status + '">' + esc(labels[r.status] || r.status) + '</span></div>' +
+          '<div class="rec-meta">' + timeAgo(r.created_at) + (r.customer_name || r.customer_phone ? ' · ' + contactHtml(r.customer_name, r.customer_phone) : '') + '</div><ul class="rec-items">';
+        (Array.isArray(r.items) ? r.items : []).forEach(function (it) {
+          html += '<li><span>' + esc(it.qty) + ' × ' + esc(it.name) + '</span><span>' + esc(money((Number(it.price) || 0) * (Number(it.qty) || 0), cur())) + '</span></li>';
+        });
+        html += '</ul><div class="rec-total"><span>Total</span><span>' + esc(money(r.total, cur())) + '</span></div>';
+      }
+      if (r.note) { html += '<div class="rec-note">📝 ' + esc(r.note) + '</div>'; }
+      var acts = nextActions(r);
+      if (acts.length) {
+        html += '<div class="btn-row">';
+        acts.forEach(function (a) {
+          html += '<button type="button" class="btn btn-sm ' + a[2] + '" data-id="' + r.id + '" data-st="' + a[0] + '">' + a[1] + '</button>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    $('recList').innerHTML = html;
+  }
+
+  $('recFilter').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]');
+    if (!b) { return; }
+    S.filter = b.getAttribute('data-f');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('active', x === b); });
+    renderRecords();
+  });
+
+  $('recList').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-st]');
+    if (!b) { return; }
+    var st = b.getAttribute('data-st');
+    var id = b.getAttribute('data-id');
+    if ((st === 'cancelled' || st === 'no_show') && !confirm('Pakka?')) { return; }
+    busy(b, true, '...');
+    var r = await sb.from(recordTable()).update({ status: st }).eq('id', id);
+    if (r.error) { busy(b, false); toast(friendlyError(r.error)); return; }
+    S.records.forEach(function (x) { if (x.id === id) { x.status = st; } });
+    updateBadge();
+    renderRecords();
+    toast('Updated');
+  });
+
+  $('refreshBtn').addEventListener('click', async function () {
+    var b = this;
+    busy(b, true, '...');
+    await loadRecords();
+    busy(b, false);
+    renderRecords();
+  });
+
+  function subscribe() {
+    if (S.channel) { sb.removeChannel(S.channel); }
+    var table = recordTable();
+    S.channel = sb.channel('shop-' + S.shop.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: table, filter: 'shop_id=eq.' + S.shop.id }, function (p) {
+        if (p.eventType === 'INSERT' && p.new) {
+          var exists = S.records.some(function (x) { return x.id === p.new.id; });
+          if (!exists) {
+            S.records.unshift(p.new);
+            beep();
+            toast(S.info.mode === 'booking' ? '📅 Nayi booking aayi!' : '🔔 Naya order aaya!');
+          }
+        } else if (p.eventType === 'UPDATE' && p.new) {
+          S.records = S.records.map(function (x) { return x.id === p.new.id ? p.new : x; });
+        } else if (p.eventType === 'DELETE' && p.old) {
+          S.records = S.records.filter(function (x) { return x.id !== p.old.id; });
+        }
+        updateBadge();
+        if (S.tab === 'orders') { renderRecords(); }
+        if (S.tab === 'stats') { renderStats(); }
+      })
+      .subscribe();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && S.shop) {
+      loadRecords().then(function () { if (S.tab === 'orders') { renderRecords(); } });
+    }
+  });
+
+  /* ---------------- Menu: categories & items ---------------- */
+  async function loadMenu() {
+    var c = await sb.from('categories').select('*').eq('shop_id', S.shop.id).order('sort_order').order('created_at');
+    var i = await sb.from('items').select('*').eq('shop_id', S.shop.id).order('sort_order').order('created_at');
+    if (c.error || i.error) { toast(friendlyError(c.error || i.error)); return; }
+    S.categories = c.data || [];
+    S.items = i.data || [];
+  }
+
+  function catName(id) {
+    for (var i = 0; i < S.categories.length; i++) { if (S.categories[i].id === id) { return S.categories[i].name; } }
+    return 'Other';
+  }
+
+  function renderMenu() {
+    var ch = '';
+    S.categories.forEach(function (c) {
+      ch += '<span class="cat-chip">' + esc(c.name) + ' <button type="button" data-delcat="' + c.id + '" aria-label="Delete">&times;</button></span>';
+    });
+    $('catChips').innerHTML = ch || '<span class="muted small">Koi category nahi. Neeche add karein.</span>';
+
+    if (!S.items.length) {
+      $('itemList').innerHTML = '<div class="empty"><b>📋</b>Abhi koi ' + esc(S.info.itemWord.toLowerCase()) + ' nahi hai.<br><span class="small">Upar "+ Add" dabakar shuru karein.</span></div>';
+      return;
+    }
+    var groups = {};
+    var order = [];
+    S.items.forEach(function (it) {
+      var key = it.category_id || 'none';
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(it);
+    });
+    var catOrder = S.categories.map(function (c) { return c.id; }).filter(function (id) { return groups[id]; });
+    if (groups.none) { catOrder.push('none'); }
+    order.forEach(function (k) { if (catOrder.indexOf(k) === -1) { catOrder.push(k); } });
+
+    var html = '';
+    catOrder.forEach(function (k) {
+      html += '<div class="cat-title">' + esc(k === 'none' ? 'No category' : catName(k)) + '</div>';
+      groups[k].forEach(function (it) {
+        var meta = esc(money(it.price, cur()));
+        if (S.info.food && it.is_veg !== null) { meta = (it.is_veg ? '🟢 ' : '🔴 ') + meta; }
+        if (S.info.mode === 'booking' && it.duration_minutes) { meta += ' · ' + it.duration_minutes + ' min'; }
+        html += '<div class="mrow' + (it.is_available ? '' : ' off') + '">' +
+          '<img data-fb src="' + esc(it.image_url || FALLBACK_IMG) + '" alt="">' +
+          '<div class="m-info"><div class="m-name">' + esc(it.name) + '</div><div class="m-meta">' + meta + (it.is_available ? '' : ' · <b>Hidden</b>') + '</div></div>' +
+          '<div class="m-actions">' +
+            '<button type="button" class="btn btn-light btn-sm" data-edit="' + it.id + '">Edit</button>' +
+            '<button type="button" class="btn btn-light btn-sm" data-toggle="' + it.id + '">' + (it.is_available ? 'Hide' : 'Show') + '</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-del="' + it.id + '">Delete</button>' +
+          '</div></div>';
+      });
+    });
+    $('itemList').innerHTML = html;
+    attachImgFallback($('itemList'));
+  }
+
+  $('catForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('catName').value.trim();
+    if (!name) { return; }
+    if (S.categories.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { toast('Yeh category pehle se hai'); return; }
+    var r = await sb.from('categories').insert({ shop_id: S.shop.id, name: name, sort_order: S.categories.length }).select().single();
+    if (r.error) { toast(friendlyError(r.error)); return; }
+    S.categories.push(r.data);
+    $('catName').value = '';
+    renderMenu();
+    toast('Category added');
+  });
+
+  $('catChips').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-delcat]');
+    if (!b) { return; }
+    var id = b.getAttribute('data-delcat');
+    if (!confirm('"' + catName(id) + '" category delete karein? Iske items "No category" mein chale jayenge.')) { return; }
+    var r = await sb.from('categories').delete().eq('id', id);
+    if (r.error) { toast(friendlyError(r.error)); return; }
+    S.categories = S.categories.filter(function (c) { return c.id !== id; });
+    S.items.forEach(function (it) { if (it.category_id === id) { it.category_id = null; } });
+    renderMenu();
+  });
+
+  function openItemModal(item) {
+    S.editingId = item ? item.id : null;
+    S.itemBlob = null;
+    $('itemModalTitle').textContent = (item ? 'Edit ' : 'Add ') + S.info.itemWord;
+    $('iName').value = item ? item.name : '';
+    $('iDesc').value = item ? (item.description || '') : '';
+    $('iPrice').value = item ? item.price : '';
+    var opts = '<option value="">No category</option>';
+    S.categories.forEach(function (c) { opts += '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
+    $('iCat').innerHTML = opts;
+    $('iCat').value = item && item.category_id ? item.category_id : (S.categories[0] ? S.categories[0].id : '');
+    $('iVegField').classList.toggle('hidden', !S.info.food);
+    $('iVeg').value = item && item.is_veg === false ? 'nonveg' : 'veg';
+    $('iDurField').classList.toggle('hidden', S.info.mode !== 'booking');
+    $('iDur').value = item && item.duration_minutes ? item.duration_minutes : '';
+    $('iAvail').checked = item ? !!item.is_available : true;
+    $('iImg').value = '';
+    if (item && item.image_url) { $('iPreview').src = item.image_url; $('iPreview').classList.remove('hidden'); } else { $('iPreview').classList.add('hidden'); }
+    $('itemError').textContent = '';
+    openModal('itemModal');
+  }
+
+  $('addItemBtn').addEventListener('click', function () { openItemModal(null); });
+
+  $('iImg').addEventListener('change', async function () {
+    var f = this.files && this.files[0];
+    if (!f) { return; }
+    try {
+      S.itemBlob = await compressImage(f, 600);
+      $('iPreview').src = URL.createObjectURL(S.itemBlob);
+      $('iPreview').classList.remove('hidden');
+    } catch (ex) {
+      S.itemBlob = null;
+      this.value = '';
+      alert(ex.message);
+    }
+  });
+
+  $('itemForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('itemError');
+    var btn = $('itemSaveBtn');
+    err.textContent = '';
+    var name = $('iName').value.trim();
+    var priceRaw = $('iPrice').value;
+    var price = parseFloat(priceRaw);
+    if (!name) { err.textContent = 'Naam likhein.'; return; }
+    if (priceRaw === '' || !isFinite(price) || price < 0) { err.textContent = 'Sahi price likhein.'; return; }
+    var dur = parseInt($('iDur').value, 10);
+    var payload = {
+      shop_id: S.shop.id,
+      name: name,
+      description: $('iDesc').value.trim() || null,
+      price: Math.round(price * 100) / 100,
+      category_id: $('iCat').value || null,
+      is_veg: S.info.food ? ($('iVeg').value === 'veg') : null,
+      duration_minutes: S.info.mode === 'booking' && dur > 0 ? dur : null,
+      is_available: $('iAvail').checked
+    };
+    busy(btn, true, 'Saving...');
+    try {
+      if (S.itemBlob) { payload.image_url = await uploadImage(S.itemBlob); }
+      var r;
+      if (S.editingId) {
+        r = await sb.from('items').update(payload).eq('id', S.editingId).select().single();
+      } else {
+        payload.sort_order = S.items.length;
+        r = await sb.from('items').insert(payload).select().single();
+      }
+      if (r.error) { throw r.error; }
+      if (S.editingId) {
+        S.items = S.items.map(function (x) { return x.id === S.editingId ? r.data : x; });
+      } else {
+        S.items.push(r.data);
+      }
+      closeModal('itemModal');
+      renderMenu();
+      toast('Saved ✅');
+    } catch (ex) {
+      err.textContent = friendlyError(ex);
+    }
+    busy(btn, false);
+  });
+
+  $('itemList').addEventListener('click', async function (e) {
+    var ed = e.target.closest('[data-edit]');
+    var tg = e.target.closest('[data-toggle]');
+    var dl = e.target.closest('[data-del]');
+    var id, item, r;
+    if (ed) {
+      id = ed.getAttribute('data-edit');
+      item = S.items.filter(function (x) { return x.id === id; })[0];
+      if (item) { openItemModal(item); }
+    } else if (tg) {
+      id = tg.getAttribute('data-toggle');
+      item = S.items.filter(function (x) { return x.id === id; })[0];
+      if (!item) { return; }
+      r = await sb.from('items').update({ is_available: !item.is_available }).eq('id', id);
+      if (r.error) { toast(friendlyError(r.error)); return; }
+      item.is_available = !item.is_available;
+      renderMenu();
+    } else if (dl) {
+      id = dl.getAttribute('data-del');
+      item = S.items.filter(function (x) { return x.id === id; })[0];
+      if (!item || !confirm('"' + item.name + '" delete karein?')) { return; }
+      r = await sb.from('items').delete().eq('id', id);
+      if (r.error) { toast(friendlyError(r.error)); return; }
+      S.items = S.items.filter(function (x) { return x.id !== id; });
+      renderMenu();
+      toast('Deleted');
+    }
+  });
+
+  /* ---------------- Analytics ---------------- */
+  function dayKey(d) {
+    var x = new Date(d);
+    return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate();
+  }
+
+  function renderStats() {
+    var booking = S.info.mode === 'booking';
+    var valid = S.records.filter(function (r) { return r.status !== 'cancelled' && r.status !== 'no_show'; });
+    function amount(r) { return booking ? itemPrice(r.item_id) : (Number(r.total) || 0); }
+    var now = Date.now();
+    var todayK = dayKey(now);
+    var today = valid.filter(function (r) { return dayKey(r.created_at) === todayK; });
+    var week = valid.filter(function (r) { return now - new Date(r.created_at).getTime() < 7 * 86400000; });
+    function sum(list) { return list.reduce(function (a, r) { return a + amount(r); }, 0); }
+    var word = booking ? 'Bookings' : 'Orders';
+    var stats = [
+      ['Aaj ke ' + word, today.length],
+      ['Aaj ki Sale', money(sum(today), cur())],
+      ['7 din ke ' + word, week.length],
+      ['7 din ki Sale', money(sum(week), cur())],
+      ['30 din ke ' + word, valid.length],
+      ['Average ' + (booking ? 'Booking' : 'Order'), money(valid.length ? sum(valid) / valid.length : 0, cur())]
+    ];
+    $('statGrid').innerHTML = stats.map(function (s) { return '<div class="stat"><small>' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b></div>'; }).join('');
+
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now - i * 86400000);
+      var k = dayKey(d);
+      var total = sum(valid.filter(function (r) { return dayKey(r.created_at) === k; }));
+      days.push({ label: d.toLocaleDateString(undefined, { weekday: 'short' }), total: total });
+    }
+    var max = Math.max.apply(null, days.map(function (x) { return x.total; })) || 1;
+    $('statBars').innerHTML = days.map(function (x) {
+      return '<div class="bar"><em>' + (x.total ? Math.round(x.total) : '') + '</em><i style="height:' + Math.max(2, Math.round(x.total / max * 100)) + '%"></i><span>' + esc(x.label) + '</span></div>';
+    }).join('');
+
+    var counts = {};
+    valid.forEach(function (r) {
+      if (booking) {
+        var n = itemName(r.item_id);
+        counts[n] = (counts[n] || 0) + 1;
+      } else {
+        (Array.isArray(r.items) ? r.items : []).forEach(function (it) {
+          counts[it.name] = (counts[it.name] || 0) + (Number(it.qty) || 0);
+        });
+      }
+    });
+    var top = Object.keys(counts).map(function (k) { return [k, counts[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+    $('statTop').innerHTML = top.length ? top.map(function (t, idx) {
+      return '<div class="top-row"><span>' + (idx + 1) + '. ' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>';
+    }).join('') : '<p class="muted small">Abhi data nahi hai.</p>';
+  }
+
+  /* ---------------- Settings ---------------- */
+  function fillShopForm() {
+    $('fName').value = S.shop.name || '';
+    $('fType').value = S.shop.business_type;
+    $('fWhatsapp').value = S.shop.whatsapp || '';
+    $('fPhone').value = S.shop.phone || '';
+    $('fCurrency').value = S.shop.currency || '';
+    $('fCity').value = S.shop.city || '';
+    $('fAddress').value = S.shop.address || '';
+    $('fLogo').value = '';
+    S.logoBlob = null;
+    if (S.shop.logo_url) { $('fLogoPreview').src = S.shop.logo_url; $('fLogoPreview').classList.remove('hidden'); } else { $('fLogoPreview').classList.add('hidden'); }
+    $('shopError').textContent = '';
+  }
+
+  $('fLogo').addEventListener('change', async function () {
+    var f = this.files && this.files[0];
+    if (!f) { return; }
+    try {
+      S.logoBlob = await compressImage(f, 400);
+      $('fLogoPreview').src = URL.createObjectURL(S.logoBlob);
+      $('fLogoPreview').classList.remove('hidden');
+    } catch (ex) {
+      S.logoBlob = null;
+      this.value = '';
+      alert(ex.message);
+    }
+  });
+
+  $('shopForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('shopError');
+    var btn = $('shopSaveBtn');
+    err.textContent = '';
+    var name = $('fName').value.trim();
+    var wa = digitsOnly($('fWhatsapp').value);
+    if (name.length < 2) { err.textContent = 'Business ka naam likhein.'; return; }
+    if (wa && wa.length < 8) { err.textContent = 'WhatsApp number country code ke saath likhein.'; return; }
+    var newType = $('fType').value;
+    var oldMode = S.info.mode;
+    if (typeInfo(newType).mode !== oldMode && !confirm('Business type badalne se Orders/Bookings ka tareeka badal jayega. Pakka?')) { return; }
+    var payload = {
+      name: name,
+      business_type: newType,
+      whatsapp: wa || null,
+      phone: $('fPhone').value.trim() || null,
+      currency: $('fCurrency').value.trim() || 'SAR',
+      city: $('fCity').value.trim() || null,
+      address: $('fAddress').value.trim() || null
+    };
+    busy(btn, true, 'Saving...');
+    try {
+      if (S.logoBlob) { payload.logo_url = await uploadImage(S.logoBlob); }
+      var r = await sb.from('shops').update(payload).eq('id', S.shop.id).select().single();
+      if (r.error) { throw r.error; }
+      S.shop = r.data;
+      S.info = typeInfo(S.shop.business_type);
+      renderHeader();
+      if (S.info.mode !== oldMode) { await loadRecords(); subscribe(); }
+      toast('Saved ✅');
+    } catch (ex) {
+      err.textContent = friendlyError(ex);
+    }
+    busy(btn, false);
+  });
+
+  $('copyLinkBtn').addEventListener('click', function () { copyText($('custLink').value); });
+
+  function qrDataUrl(text) {
+    if (typeof window.qrcode !== 'function') { return ''; }
+    var q = window.qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    return q.createDataURL(8, 2);
+  }
+
+  $('qrGenBtn').addEventListener('click', function () {
+    var base = $('custLink').value;
+    var list = [];
+    if (S.info.tables) {
+      var from = parseInt($('qrFrom').value, 10);
+      var to = parseInt($('qrTo').value, 10);
+      if (!(from >= 1)) { alert('Sahi number likhein.'); return; }
+      if (!(to >= from)) { to = from; }
+      if (to - from > 49) { alert('Ek baar mein maximum 50 QR banayein.'); return; }
+      for (var n = from; n <= to; n++) { list.push({ label: S.info.tableLabel + ' ' + n, url: base + '&table=' + n, file: S.info.tableLabel.toLowerCase() + '-' + n }); }
+    } else {
+      list.push({ label: S.shop.name, url: base, file: 'shop-qr' });
+    }
+    if (typeof window.qrcode !== 'function') {
+      $('qrGrid').innerHTML = '<p class="muted small">QR banane wali file load nahi hui (internet check karein). Upar wala link copy karke kisi QR website par bhi bana sakte hain.</p>';
+      return;
+    }
+    $('qrGrid').innerHTML = list.map(function (q) {
+      var src = qrDataUrl(q.url);
+      return '<div class="qr-card"><img src="' + src + '" alt="QR"><b>' + esc(q.label) + '</b><small>' + esc(S.shop.name) + '</small><a href="' + src + '" download="' + esc(q.file) + '.gif">⬇ Download</a></div>';
+    }).join('');
+    $('qrPrintBtn').classList.remove('hidden');
+  });
+
+  $('qrPrintBtn').addEventListener('click', function () { window.print(); });
+
+  /* ---------------- Start ---------------- */
+  wireModals();
+  registerSW();
+  sb.auth.getSession().then(function (r) {
+    handleSession(r.data ? r.data.session : null);
+  }, function () {
+    handleSession(null);
+  });
+})();
+</script>
+</body>
+</html>
